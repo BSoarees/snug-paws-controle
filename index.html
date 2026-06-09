@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snug Paws — Controle Financeiro</title>
+<style>
+  :root{--cream:#FBF6EF;--cream2:#F3E9DD;--caramel:#C8895A;--terra:#B5654A;--brown:#3D2E26;--brown2:#5A4a40;--line:#E3D5C5;--white:#fff;--good:#2f8f5b;--goodbg:#e7f3ec;--bad:#c0492f;--badbg:#f7e7e3}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--cream);color:var(--brown);line-height:1.5}
+  .app{display:flex;min-height:100vh}
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{width:248px;flex:none;background:var(--brown);color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+  .brand svg{width:42px;height:42px}
+  .brand h1{font-family:Georgia,serif;font-size:21px;color:#fff;line-height:1}
+  .brand .s{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--caramel);margin-top:3px}
+  .fxbox{background:#ffffff10;border:1px solid #ffffff1f;border-radius:12px;padding:12px 14px;margin-bottom:18px}
+  .fxbox label{display:block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#b59c8c;margin-bottom:6px}
+  .fxbox input{width:100%;background:#ffffff14;border:1px solid #ffffff2b;border-radius:8px;color:#fff;font-size:17px;font-weight:700;padding:8px 10px;text-align:center}
+  .fxbox input:focus{outline:none;border-color:var(--caramel);background:#ffffff22}
+  .navlbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#7d6657;margin:0 0 8px 6px}
+  .sidebar nav{display:flex;flex-direction:column;gap:4px}
+  .sidebar nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#e9ddd2;cursor:pointer;transition:.15s}
+  .sidebar nav a:hover{background:#4d3a30}
+  .sidebar nav a.active{background:var(--caramel);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  .sidebar nav .ic{font-size:17px;width:22px;text-align:center;flex:none}
+  .sidebar nav .lbl{display:flex;flex-direction:column;line-height:1.15;font-size:14px;font-weight:600}
+  .sidebar nav .lbl em{font-style:normal;font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:#a78d7d;margin-top:2px}
+  .sidebar nav a.active .lbl em{color:#fff3ea}
+  .sidebar .foot{margin-top:auto;font-size:11px;color:#7d6657;padding-top:14px}
+  /* ---------- MAIN ---------- */
+  main{flex:1;padding:30px 32px 60px}
+  .inner{max-width:1160px;margin:0 auto}
+  h2{font-family:Georgia,serif;font-size:20px;margin:26px 0 12px;border-bottom:2px solid var(--line);padding-bottom:7px}
+  h2:first-child{margin-top:0}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(61,46,38,.04)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  label{display:block;font-size:12px;color:var(--brown2);margin-bottom:5px;font-weight:600}
+  .hint{font-weight:400;color:var(--terra)}
+  input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;color:var(--brown);background:var(--cream)}
+  input:focus{outline:none;border-color:var(--caramel);background:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+  .kpi{background:var(--cream2);border-radius:14px;padding:18px;text-align:center}
+  .kpi .v{font-size:24px;font-weight:800}
+  .kpi .v small{font-size:13px;font-weight:700;color:var(--brown2);display:block;margin-top:3px}
+  .kpi .l{font-size:12px;color:var(--brown2);margin-top:5px}
+  .kpi.hi{background:var(--brown);color:#fff}.kpi.hi .v,.kpi.hi .l,.kpi.hi .v small{color:#fff}
+  table{width:100%;border-collapse:collapse;margin-top:4px;font-size:14px}
+  th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:var(--cream2);font-size:11px;color:var(--brown2);text-transform:uppercase;letter-spacing:.5px}
+  tfoot td{font-weight:800;border-top:2px solid var(--brown);background:var(--cream2)}
+  .pos{color:var(--good);font-weight:700}.neg{color:var(--bad);font-weight:700}
+  td input{width:92px;padding:8px;text-align:right;font-size:14px;background:#fff;border-color:var(--caramel)}
+  td .sub{font-size:11px;color:var(--brown2);margin-top:4px}
+  .val .sub{font-size:11px;font-weight:400;color:var(--brown2);display:block;margin-top:2px}
+  a.prod{color:var(--terra);text-decoration:none;font-weight:700}a.prod:hover{text-decoration:underline}
+  .note{font-size:12px;color:var(--brown2);margin-top:12px}
+  .pill{display:inline-block;background:var(--caramel);color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;vertical-align:middle}
+  .status{padding:16px;border-radius:12px;font-weight:700;font-size:16px;margin-top:14px;text-align:center}
+  .status.ok{background:var(--goodbg);color:var(--good)}.status.no{background:var(--badbg);color:var(--bad)}
+  .explain{background:var(--cream2);border-radius:12px;padding:14px;font-size:13px;color:var(--brown2)}
+  .explain b{color:var(--brown)}
+  .empty{text-align:center;padding:60px 20px;color:var(--brown2)}.empty .big{font-size:42px;margin-bottom:12px}
+  section.page{display:none}section.page.on{display:block}
+  @media(max-width:820px){.app{flex-direction:column}.sidebar{width:100%;height:auto;position:static}.sidebar nav{flex-direction:row;flex-wrap:wrap}.sidebar .foot{display:none}.navlbl{display:none}main{padding:20px 16px 50px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 200 200" fill="#C8895A"><ellipse cx="100" cy="130" rx="52" ry="44"/><ellipse cx="50" cy="82" rx="17" ry="23" transform="rotate(-18 50 82)"/><ellipse cx="86" cy="60" rx="17" ry="24"/><ellipse cx="128" cy="62" rx="17" ry="24"/><ellipse cx="162" cy="88" rx="16" ry="22" transform="rotate(18 162 88)"/></svg>
+      <div><h1>Snug Paws</h1><div class="s">Controle</div></div>
+    </div>
+    <div class="fxbox">
+      <label>💱 Câmbio (R$ por £)</label>
+      <input id="fx" type="number" step="0.01" value="6.40">
+    </div>
+    <div class="navlbl">Menu</div>
+    <nav>
+      <a data-go="dashboard" class="active"><span class="ic">📊</span><span class="lbl">Dashboard</span></a>
+      <a data-go="produtos"><span class="ic">🐾</span><span class="lbl">Produtos</span></a>
+      <a data-go="caixa"><span class="ic">💰</span><span class="lbl">Fluxo de caixa<em>em breve</em></span></a>
+      <a data-go="loja"><span class="ic">🔗</span><span class="lbl">Loja Shopify<em>em breve</em></span></a>
+    </nav>
+    <div class="foot">muda um campo → recalcula 🐾</div>
+  </aside>
+
+  <main><div class="inner">
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page on">
+      <h2>Premissas <span class="pill">edite</span></h2>
+      <div class="card">
+        <div class="grid">
+          <div><label>Preço médio de venda (£)</label><input id="price" type="number" step="0.01" value="25"></div>
+          <div><label>Custo médio do produto (£) <span class="hint">paga em libra</span></label><input id="cost" type="number" step="0.01" value="6"></div>
+          <div><label>Taxa do PayPal (%) <span class="hint">≈ 10%</span></label><input id="fee" type="number" step="0.1" value="10"></div>
+          <div><label>Frete que você absorve (£)</label><input id="ship" type="number" step="0.01" value="0"></div>
+        </div>
+        <div class="explain" style="margin-top:16px">💡 Você <b>recebe em £</b> e paga o <b>produto em £</b>. O <b>único custo em R$ é o anúncio</b> (seção abaixo). O câmbio fica na barra lateral e atualiza tudo.</div>
+      </div>
+
+      <h2>Lucro por venda</h2>
+      <div class="card">
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="gross">£0<small id="grossR">R$0</small></div><div class="l">Lucro BRUTO<br>(antes do anúncio)</div></div>
+          <div class="kpi hi"><div class="v" id="net">£0<small id="netR">R$0</small></div><div class="l">Lucro LÍQUIDO<br>(no seu bolso)</div></div>
+          <div class="kpi"><div class="v" id="margin">0%</div><div class="l">Margem líquida</div></div>
+        </div>
+      </div>
+
+      <h2>Anúncio — vale a pena?</h2>
+      <div class="card">
+        <div class="explain"><b>CAC</b> = quanto você gasta de anúncio (R$) pra fazer <b>1 venda</b>. Ex: R$600 ÷ 10 vendas = R$60/venda. Coloque o valor e veja na hora se compensa.</div>
+        <div class="grid" style="margin-top:16px">
+          <div><label>💸 Gasto de anúncio por venda — CAC (R$)</label><input id="cac" type="number" step="0.01" value="60"></div>
+          <div><label>✅ CAC MÁXIMO seguro (R$) <span class="hint">não passe disso</span></label><input id="cacmax" type="text" readonly value="—" style="font-weight:700;background:var(--cream2);text-align:center"></div>
+        </div>
+        <div id="status" class="status ok">—</div>
+      </div>
+
+      <h2>Projeção mensal <span class="pill">edite vendas/dia</span></h2>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Cenário</th><th>Vendas/dia</th><th>Vendas/mês</th><th>Lucro líq £/mês</th><th>Lucro líq R$/mês</th></tr></thead>
+          <tbody>
+            <tr><td>Pessimista</td><td><input id="v0" type="number" min="0" value="2"></td><td id="mo0"></td><td id="g0"></td><td id="r0"></td></tr>
+            <tr><td>Realista</td><td><input id="v1" type="number" min="0" value="5"></td><td id="mo1"></td><td id="g1"></td><td id="r1"></td></tr>
+            <tr><td>Otimista</td><td><input id="v2" type="number" min="0" value="12"></td><td id="mo2"></td><td id="g2"></td><td id="r2"></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Divisão com o sócio <span class="pill">cenário Realista</span></h2>
+      <div class="card">
+        <div class="grid" style="margin-bottom:16px">
+          <div><label>Sócio A (%)</label><input id="pa" type="number" value="50"></div>
+          <div><label>Sócio B (%)</label><input id="pb" type="number" value="50"></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="v" id="shA">£0<small id="shAr">R$0</small></div><div class="l">Sócio A / mês</div></div>
+          <div class="kpi"><div class="v" id="shB">£0<small id="shBr">R$0</small></div><div class="l">Sócio B / mês</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="produtos" class="page">
+      <h2>Produtos da loja <span class="pill">comparação + metas</span></h2>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Produto</th><th>Preço £</th><th>Custo (£/R$)</th><th>Bruto/venda</th><th>CAC (R$)</th><th>Líq/venda</th><th>Margem líq</th><th>Meta/mês</th><th>Líq/mês</th></tr></thead>
+          <tbody id="prodBody"></tbody>
+          <tfoot><tr><td>TOTAL</td><td></td><td></td><td></td><td></td><td></td><td></td><td id="tQty">0</td><td class="val" id="tGross">£0<span class="sub" id="tGrossR">R$0</span></td></tr></tfoot>
+        </table>
+        <div class="note"><b>Bruto/venda</b> = preço − PayPal − custo (sem anúncio). <b>CAC</b> = quanto você gasta de anúncio (R$) pra vender 1 unidade desse produto. <b>Líq/venda</b> = bruto − CAC = o lucro real no bolso. Clica no nome pra abrir na loja.</div>
+      </div>
+    </section>
+
+    <!-- CAIXA -->
+    <section id="caixa" class="page">
+      <h2>Fluxo de caixa</h2>
+      <div class="card empty"><div class="big">💰</div><b>Em breve.</b><br>Registrar entradas (vendas reais) e saídas (produto, anúncio, taxas) → saldo do mês.<br>Linkando o Shopify, as vendas entram sozinhas.</div>
+    </section>
+    <!-- LOJA -->
+    <section id="loja" class="page">
+      <h2>Loja Shopify</h2>
+      <div class="card empty"><div class="big">🔗</div><b>Integração em breve.</b><br>Puxar vendas, pedidos e receita reais direto pra cá.<br><br><a class="prod" href="https://aqfstn-yg.myshopify.com" target="_blank">Abrir a loja →</a></div>
+    </section>
+  </div></main>
+</div>
+
+<script>
+  const $=id=>document.getElementById(id);
+  const brl=n=>'R$'+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const gbp=n=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.querySelectorAll('.sidebar nav a').forEach(a=>a.addEventListener('click',()=>{
+    document.querySelectorAll('.sidebar nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    document.querySelectorAll('section.page').forEach(s=>s.classList.remove('on'));
+    $(a.dataset.go).classList.add('on');
+  }));
+  const U='https://aqfstn-yg.myshopify.com/products/';
+  const products=[
+    {n:'Plush Square Dog Sofa Bed',u:U+'soft-square-large-dog-sofa-elastic-dog-house-cushion-winter-warm-medium-dog-bed-washable-cat-kennel-house-accessories',p:42,c:15,m:5},
+    {n:'Warm Washable Sleeping Mat',u:U+'cross-border-new-arrival-sleeping-dog-mat-winter-warm-removable-washable-kennel-mattress-pet-supplies-large-dog-dog-bed',p:35,c:14,m:5},
+    {n:'Interactive Slow Feeder Puzzle',u:U+'interactive-dog-bite-resistant-pet-leaking-food-dog-paw-pattern-plastic-slow-feeder-teeth-grinding-puppy-puzzle-pet-training',p:15.99,c:1.83,m:10},
+    {n:'Anti-Gulp Slow Feeder',u:U+'slow-feeder-dog-bowl-anti-choking-watering-feeding-supplies-puzzle-feeder-bowl-non-slip-slow-eat-bowl-for-dogs-large-small',p:15.99,c:2.50,m:10},
+    {n:'No-Pull Harness & Leash Set',u:U+'dog-harness-and-leash-combo-escape-proof-no-pull-vest-harness-with-5-feet-leash-reflective-adjustable-soft-padded-pet-harness',p:39.99,c:15,m:8},
+    {n:'Silicone Paw Cleaner',u:U+'1pc-silicone-pet-paw-cleaner-massage-brush-dual-sided-dog-grooming-tool-for-healthy-coats-and-claws',p:13.99,c:2.12,m:10},
+    {n:'Hands-Free Crossbody Leash',u:U+'dog-leash-can-be-worn-cross-body-cloud-foam-cotton-handle-contrast-color-p-rope-puppy-goes-out-for-pet-walking',p:21.99,c:5.42,m:6}
+  ];
+  const tb=$('prodBody');
+  products.forEach((pr,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><a class="prod" href="${pr.u}" target="_blank">${pr.n}</a></td>
+      <td><input id="pp${i}" type="number" step="0.01" value="${pr.p}"></td>
+      <td><input id="pc${i}" type="number" step="0.01" value="${pr.c}"><div class="sub" id="pcr${i}"></div></td>
+      <td class="val" id="pbr${i}"></td>
+      <td><input id="pcac${i}" type="number" step="0.01" value="60"></td>
+      <td class="val" id="plu${i}"></td>
+      <td id="pmg${i}"></td>
+      <td><input id="pm${i}" type="number" min="0" value="${pr.m}"></td>
+      <td class="val" id="pmo${i}"></td>`;
+    tb.appendChild(tr);
+  });
+  function calc(){
+    const fx=+$('fx').value||0, P=+$('price').value||0, C=+$('cost').value||0, fee=(+$('fee').value||0)/100, F=+$('ship').value||0, cacR=+$('cac').value||0;
+    const grossG=P-C-P*fee-F, cacG=fx>0?cacR/fx:0, netG=grossG-cacG;
+    $('gross').childNodes[0].nodeValue=gbp(grossG); $('grossR').textContent=brl(grossG*fx);
+    $('net').childNodes[0].nodeValue=gbp(netG); $('netR').textContent=brl(netG*fx);
+    $('margin').textContent=(P>0?netG/P*100:0).toFixed(0)+'%';
+    $('cacmax').value=brl(grossG*fx);
+    const st=$('status');
+    if(netG>=0){st.className='status ok';st.innerHTML='✅ <b>Vale a pena!</b> Gastando '+brl(cacR)+' de anúncio por venda, sobra <b>'+gbp(netG)+' ('+brl(netG*fx)+')</b> no seu bolso.';}
+    else{st.className='status no';st.innerHTML='🔴 <b>Não vale</b> — você perde '+gbp(-netG)+' ('+brl(-netG*fx)+') por venda. Máximo seguro: '+brl(grossG*fx)+'.';}
+    let realNet=0;
+    [0,1,2].forEach(i=>{const v=+$('v'+i).value||0,mo=v*30,nm=mo*netG;if(i===1)realNet=nm;
+      $('mo'+i).textContent=mo.toLocaleString('pt-BR');
+      $('g'+i).textContent=gbp(nm);$('g'+i).className=nm>=0?'pos':'neg';
+      $('r'+i).textContent=brl(nm*fx);$('r'+i).className=nm>=0?'pos':'neg';});
+    const pa=(+$('pa').value||0)/100, pb=(+$('pb').value||0)/100;
+    $('shA').childNodes[0].nodeValue=gbp(realNet*pa);$('shAr').textContent=brl(realNet*pa*fx);
+    $('shB').childNodes[0].nodeValue=gbp(realNet*pb);$('shBr').textContent=brl(realNet*pb*fx);
+    let tQty=0,tG=0;
+    products.forEach((pr,i)=>{const p=+$('pp'+i).value||0,c=+$('pc'+i).value||0,m=+$('pm'+i).value||0,cacip=+$('pcac'+i).value||0;
+      const g=p-p*fee-c, net=g-(fx>0?cacip/fx:0), mg=p>0?net/p*100:0, mo=net*m; tQty+=m; tG+=mo;
+      $('pcr'+i).textContent=brl(c*fx);
+      $('pbr'+i).innerHTML=gbp(g)+'<span class="sub">'+brl(g*fx)+'</span>';$('pbr'+i).className='val '+(g>=0?'pos':'neg');
+      $('plu'+i).innerHTML=gbp(net)+'<span class="sub">'+brl(net*fx)+'</span>';$('plu'+i).className='val '+(net>=0?'pos':'neg');
+      $('pmg'+i).textContent=mg.toFixed(0)+'%';
+      $('pmo'+i).innerHTML=gbp(mo)+'<span class="sub">'+brl(mo*fx)+'</span>';$('pmo'+i).className='val '+(mo>=0?'pos':'neg');});
+    $('tQty').textContent=tQty.toLocaleString('pt-BR');
+    $('tGross').innerHTML=gbp(tG)+'<span class="sub">'+brl(tG*fx)+'</span>';
+  }
+  function save(){const d={};document.querySelectorAll('input[id]').forEach(i=>d[i.id]=i.value);try{localStorage.setItem('snugpaws_dash',JSON.stringify(d));}catch(e){}}
+  function load(){try{const d=JSON.parse(localStorage.getItem('snugpaws_dash')||'{}');Object.keys(d).forEach(k=>{const el=document.getElementById(k);if(el)el.value=d[k];});}catch(e){}}
+  document.querySelectorAll('input:not([readonly])').forEach(i=>i.addEventListener('input',()=>{save();calc();}));
+  load();calc();
+</script>
+</body>
+</html>
